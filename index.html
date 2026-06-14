@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mağazam - El Yapımı Ürünler</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #111; background: #fff; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #eee; z-index: 100; }
+    .nav { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; }
+    .logo { font-size: 24px; font-weight: 700; }
+    .cart-btn { position: relative; background: #FF6B35; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .cart-badge { position: absolute; top: -8px; right: -8px; background: #111; color: white; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .hero { text-align: center; padding: 80px 0; background: #f9f9f9; }
+    .hero h1 { font-size: 48px; margin-bottom: 16px; }
+    .hero p { font-size: 18px; color: #555; margin-bottom: 24px; }
+    .btn { background: #FF6B35; color: white; padding: 14px 28px; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn:hover { opacity: 0.9; }
+    .products { padding: 60px 0; }
+    .products h2 { font-size: 32px; text-align: center; margin-bottom: 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+    .card { border: 1px solid #eee; border-radius: 12px; overflow: hidden; transition: transform 0.2s; }
+    .card:hover { transform: translateY(-4px); }
+    .card img { width: 100%; height: 260px; object-fit: cover; }
+    .card-body { padding: 16px; }
+    .card h3 { font-size: 18px; margin-bottom: 8px; }
+    .card p { color: #666; font-size: 14px; margin-bottom: 12px; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; }
+    .price { font-size: 20px; font-weight: 700; color: #FF6B35; }
+    .add-btn { background: #111; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; }
+    .about, .contact { padding: 60px 0; background: #f9f9f9; }
+    .about h2, .contact h2 { font-size: 32px; text-align: center; margin-bottom: 24px; }
+    .about p { max-width: 700px; margin: 0 auto; text-align: center; color: #555; line-height: 1.6; }
+    .socials { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+    .socials a { color: #111; text-decoration: none; font-weight: 600; }
+    footer { text-align: center; padding: 30px 0; border-top: 1px solid #eee; color: #888; }
+    
+    .cart-panel { position: fixed; top: 0; right: -400px; width: 100%; max-width: 400px; height: 100vh; background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.1); transition: right 0.3s; z-index: 200; display: flex; flex-direction: column; }
+    .cart-panel.open { right: 0; }
+    .cart-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid #eee; }
+    .cart-header h3 { font-size: 20px; }
+    .close-cart { background: none; border: none; font-size: 28px; cursor: pointer; }
+    .cart-items { flex: 1; overflow-y: auto; padding: 20px; }
+    .cart-item { display: flex; gap: 12px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid #f0f0f0; }
+    .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 { font-size: 14px; margin-bottom: 4px; }
+    .qty-controls { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .qty-controls button { width: 24px; height: 24px; border: 1px solid #ddd; background: white; cursor: pointer; }
+    .cart-footer { padding: 20px; border-top: 1px solid #eee; }
+    .total { display: flex; justify-content: space-between; font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+    .whatsapp-btn { width: 100%; background: #25D366; }
+    .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 150; display: none; }
+    .overlay.show { display: block; }
+    
+    @media (max-width: 768px) { 
+      .hero h1 { font-size: 36px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="nav">
+        <div class="logo">Mağazam</div>
+        <button class="cart-btn" onclick="toggleCart()">
+          Sepetim <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <h1>El Yapımı Ürünlerimi Keşfet</h1>
+      <p>Her biri özenle hazırlanan özel tasarımlar</p>
+      <a href="#urunler" class="btn">Ürünlere Git</a>
+    </div>
+  </section>
+
+  <section class="products" id="urunler">
+    <div class="container">
+      <h2>Ürünler</h2>
+      <div class="grid" id="productGrid"></div>
+    </div>
+  </section>
+
+  <section class="about">
+    <div class="container">
+      <h2>Hakkımda</h2>
+      <p>Merhaba! Ben Ayşe. 2020'den beri seramik ve tekstil üzerine el yapımı ürünler üretiyorum. Her ürün tek tek el emeği ile hazırlanıyor. Atölyemden evinize sevgiyle gönderiyorum.</p>
+    </div>
+  </section>
+
+  <section class="contact">
+    <div class="container">
+      <h2>İletişim</h2>
+      <div class="socials">
+        <a href="https://instagram.com/kullaniciadi" target="_blank">Instagram</a>
+        <a href="https://wa.me/905xxxxxxxxx" target="_blank">WhatsApp</a>
+        <a href="mailto:mail@adresin.com">E-posta</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">© 2026 Mağazam. Tüm hakları saklıdır.</div>
+  </footer>
+
+  <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+  <div class="cart-panel" id="cartPanel">
+    <div class="cart-header">
+      <h3>Sepetin</h3>
+      <button class="close-cart" onclick="toggleCart()">&times;</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer">
+      <div class="total">
+        <span>Toplam:</span>
+        <span id="cartTotal">0 TL</span>
+      </div>
+      <button class="btn whatsapp-btn" onclick="whatsappOrder()">WhatsApp ile Sipariş Ver</button>
+    </div>
+  </div>
+
+  <script>
+    // ÜRÜNLERİNİ BURADAN DÜZENLE
+    const URUNLER = [
+      { id: 1, ad: "Seramik Kupa", fiyat: 250, gorsel: "https://via.placeholder.com/400x400/FF6B35/fff?text=Kupa", aciklama: "El yapımı, 350ml" },
+      { id: 2, ad: "Makrome Duvar Süsü", fiyat: 400, gorsel: "https://via.placeholder.com/400x400/111/fff?text=Makrome", aciklama: "100% pamuk ip" },
+      { id: 3, ad: "Kokulu Mum", fiyat: 180, gorsel: "https://via.placeholder.com/400x400/FF6B35/fff?text=Mum", aciklama: "Lavanta aromalı soya mumu" },
+      { id: 4, ad: "Bez Çanta", fiyat: 150, gorsel: "https://via.placeholder.com/400x400/111/fff?text=Canta", aciklama: "Baskılı kanvas çanta" },
+      { id: 5, ad: "Seramik Tabak", fiyat: 320, gorsel: "https://via.placeholder.com/400x400/FF6B35/fff?text=Tabak", aciklama: "20cm çap, el boyama" },
+      { id: 6, ad: "Örgü Bere", fiyat: 200, gorsel: "https://via.placeholder.com/400x400/111/fff?text=Bere", aciklama: "El örgüsü, yün" }
+    ];
+
+    // WHATSAPP NUMARANI BURAYA YAZ: 90 ile başla, başında + olmasın
+    const WHATSAPP_NUMARA = "905xxxxxxxxx";
+
+    let sepet = JSON.parse(localStorage.getItem('sepet')) || [];
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = URUNLER.map(u => `
+        <div class="card">
+          <img src="${u.gorsel}" alt="${u.ad}">
+          <div class="card-body">
+            <h3>${u.ad}</h3>
+            <p>${u.aciklama}</p>
+            <div class="card-footer">
+              <span class="price">${u.fiyat} TL</span>
+              <button class="add-btn" onclick="addToCart(${u.id})">Sepete Ekle</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(id) {
+      const urun = URUNLER.find(u => u.id === id);
+      const item = sepet.find(i => i.id === id);
+      if (item) item.adet++;
+      else sepet.push({...urun, adet: 1});
+      saveCart();
+      updateCartUI();
+    }
+
+    function updateQty(id, delta) {
+      const item = sepet.find(i => i.id === id);
+      if (!item) return;
+      item.adet += delta;
+      if (item.adet <= 0) sepet = sepet.filter(i => i.id !== id);
+      saveCart();
+      updateCartUI();
+    }
+
+    function saveCart() {
+      localStorage.setItem('sepet', JSON.stringify(sepet));
+    }
+
+    function updateCartUI() {
+      const count = sepet.reduce((sum, i) => sum + i.adet, 0);
+      document.getElementById('cartCount').textContent = count;
+      
+      const itemsDiv = document.getElementById('cartItems');
+      if (sepet.length === 0) {
+        itemsDiv.innerHTML = '<p style="text-align:center;color:#888;">Sepetin boş</p>';
+      } else {
+        itemsDiv.innerHTML = sepet.map(i => `
+          <div class="cart-item">
+            <img src="${i.gorsel}" alt="${i.ad}">
+            <div class="cart-item-info">
+              <h4>${i.ad}</h4>
+              <div>${i.fiyat} TL</div>
+              <div class="qty-controls">
+                <button onclick="updateQty(${i.id}, -1)">-</button>
+                <span>${i.adet}</span>
+                <button onclick="updateQty(${i.id}, 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      const total = sepet.reduce((sum, i) => sum + i.fiyat * i.adet, 0);
+      document.getElementById('cartTotal').textContent = total + ' TL';
+    }
+
+    function toggleCart() {
+      document.getElementById('cartPanel').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('show');
+    }
+
+    function whatsappOrder() {
+      if (sepet.length === 0) return alert('Sepetin boş!');
+      let msg = 'Merhaba, siteden şu ürünleri sipariş etmek istiyorum:%0A%0A';
+      sepet.forEach(i => {
+        msg += `- ${i.ad} x${i.adet} = ${i.fiyat * i.adet} TL%0A`;
+      });
+      const total = sepet.reduce((sum, i) => sum + i.fiyat * i.adet, 0);
+      msg += `%0AToplam: ${total} TL`;
+      window.open(`https://wa.me/${WHATSAPP_NUMARA}?text=${msg}`, '_blank');
+    }
+
+    renderProducts();
+    updateCartUI();
+  </script>
+</body>
+</html>
+Bu kodu çalıştır
